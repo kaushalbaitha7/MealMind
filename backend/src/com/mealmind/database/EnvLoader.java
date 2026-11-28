@@ -11,8 +11,11 @@ public class EnvLoader {
 
         Path envFile = Path.of(".env");
 
+        // Railway provides environment variables directly.
+        // A local .env file is optional in production.
         if (!Files.exists(envFile)) {
-            throw new RuntimeException(".env file not found!");
+            System.out.println(".env file not found. Using system environment variables.");
+            return;
         }
 
         try {
@@ -30,7 +33,10 @@ public class EnvLoader {
                     String key = parts[0].trim();
                     String value = parts[1].trim();
 
-                    System.setProperty(key, value);
+                    // Do not overwrite variables already provided by Railway.
+                    if (System.getenv(key) == null) {
+                        System.setProperty(key, value);
+                    }
                 }
             }
 
