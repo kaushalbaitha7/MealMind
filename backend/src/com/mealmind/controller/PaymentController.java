@@ -28,6 +28,12 @@ public class PaymentController {
     private static final MongoCollection<Document> payments =
         MongoDBConnection.getDatabase().getCollection("payments");
 
+    private static final String PRODUCTION_ORIGIN =
+        "https://mealmind.kaurahub.com";
+
+    private static final String LOCAL_ORIGIN =
+        "http://localhost:5173";
+
     // =====================================
     // CUSTOMER: SUBMIT PAYMENT
     // =====================================
@@ -372,9 +378,19 @@ public class PaymentController {
 
     private static void addCors(HttpExchange exchange) {
 
+        String origin =
+            exchange.getRequestHeaders().getFirst("Origin");
+
+        if (PRODUCTION_ORIGIN.equals(origin)
+                || LOCAL_ORIGIN.equals(origin)) {
+
+            exchange.getResponseHeaders().set(
+                "Access-Control-Allow-Origin", origin
+            );
+        }
+
         exchange.getResponseHeaders().set(
-            "Access-Control-Allow-Origin",
-            "http://localhost:5173"
+            "Vary", "Origin"
         );
 
         exchange.getResponseHeaders().set(
@@ -385,6 +401,10 @@ public class PaymentController {
         exchange.getResponseHeaders().set(
             "Access-Control-Allow-Headers",
             "Content-Type, Authorization"
+        );
+
+        exchange.getResponseHeaders().set(
+            "Access-Control-Max-Age", "3600"
         );
     }
 
